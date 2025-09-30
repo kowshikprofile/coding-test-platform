@@ -1,0 +1,861 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/ace.js"></script>
+  <meta charset="UTF-8">
+  <title>Online Coding Test</title>
+  <style>
+  body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #ffffff; 
+  color: #0e0e0e; 
+}
+
+.navbar {
+  width: 100%;
+  background: #ffffff; 
+  padding: 15px 30px;
+  box-shadow: 0 2px 6px #11d181 ;
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+}
+
+.navbar h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #004d7a; 
+}
+
+#questionMenu {
+  display: none;
+  position: fixed;
+  top: 5px;
+  right: 20px;
+  background: none;
+  border-radius: 0;
+  padding: 10px;
+  z-index: 1001;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.qBox {
+  width: 35px;
+  height: 35px;
+  border-radius: 5px;
+  background: #3d3e3f; 
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.qBox.passed { background:rgb(21, 168, 21); }
+.qBox.failed { background: darkorange; }
+#timer {
+  display: none;         
+  position: fixed;       
+  top: 90px;              
+  right: 30px;            
+  font-size: 22px;
+  font-weight: bold;
+  color: darkgreen;
+  padding: 8px 15px;
+  border-radius: 10px;
+  z-index: 9999;        
+}
+
+button:disabled {
+  background: rgba(0,123,255,0.5) !important;
+  color: #ffffff !important;
+  cursor: not-allowed !important;
+  opacity: 0.7;
+}
+.split {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    position: relative; 
+    height: calc(100vh - 60px); /* 60px = navbar height */ /* push the whole split below navbar */
+    padding: 0 10px;
+}
+
+
+
+.question-box h3 { margin: 0 0 10px 0; font-size: 18px; font-weight: 600; color: #000000; }
+.question-box p { margin: 10px 0; line-height: 1.5; color: #000000; }
+
+pre {
+  display:flex;
+  background: #eeeeee;
+  width: 97%;
+  padding: 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  color: #1b1b1b;
+  font-weight: normal;
+  height:70%
+}
+
+select, textarea {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  outline: none;
+  font-size: 14px;
+  background: #2b2b2b;
+  color: #f1f1f1;
+  transition: 0.3s ease;
+}
+
+textarea { width: 97%; }
+select { width: 15;  background-color: rgb(255, 255, 255); color:black; }
+
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s ease;
+}
+
+#proceedBtn {
+  margin-left: 70%;
+  font-weight: 400;
+  letter-spacing: 1.0px;
+  width: 30%;
+  border-radius: 10px;
+  font-size: 15px;
+  padding: 12px;
+  background: rgba(0,123,255,0.5);
+  color: white;
+  cursor: not-allowed;
+}
+
+#proceedBtn.enabled {
+  background: rgba(0,123,255,0.9);
+  cursor: pointer;
+}
+
+#proceedBtn.enabled:hover {
+  background: rgba(0,86,179,0.9);
+}
+
+#instructionsModal, #submitModal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+
+#instructionsBox, #submitBox {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 15px;
+  width: 400px;
+  text-align: left;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+  color: #000000;
+  
+}
+
+#instructionsBox h3, #submitBox h3 { margin-top: 0; color: #000000; }
+#instructionsBox ul { padding-left: 20px; margin-bottom: 35px; }
+#instructionsBox label { display: block; margin-top: 15px; color: #414141; }
+li {
+  margin-bottom: 10px;}
+#submitBox button {
+  padding: 10px 20px;
+  margin: 10px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+#submitBtn {
+  background-color: #0b8f4d; /* green like your modal submit button */
+  color: white;
+}
+
+#submitBtn:hover {
+  background-color: #0a8150
+}
+
+#submitYes { background: rgb(3, 129, 56); color: white; }
+#submitNo { background: #f84242; color: white; }
+
+.hidden { display: none !important; }
+
+
+
+.divider {
+    position: absolute;
+    top:-2%;
+    bottom: 0;
+    left: 35%;
+    width: 1px;
+    background: #dddddd;
+}
+.left-panel {
+  flex: 0 0 35%; /* fixed 50% width */
+  overflow-y:auto;
+  margin-top: 20px;
+  
+  
+}
+
+.right-panel {
+  flex: 0 0 65% ;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%; /* prevent overflow */
+  box-sizing: border-box; /* include padding in width */
+  overflow-x: hidden; /* hide horizontal overflow */
+  padding-right: 10px; /* optional padding */
+}
+
+
+.left-panel .question-box {
+  background: transparent;
+  
+}
+
+.editor-top {
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.editor-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.editor-actions .left-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.editor-actions .right-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.right-panel #run_result_container {
+  margin-top: 8px;
+}
+
+.ace_editor {
+  min-height: 200px;
+  height: auto !important;
+  resize: vertical;
+}
+
+/* Responsive fallback: stack on narrow screens */
+@media (max-width: 900px) {
+  .split { flex-direction: column; }
+  .right-panel { order: 2; }
+}
+#userRoleNotification {
+  position: fixed;
+  top: 60px;
+  right: 400px;   
+  background: #0b8f4d;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+}
+#prevBtn, #nextBtn {
+  background: #0b9b5f;
+  color: white;
+}
+#prevBtn:hover {
+  background-color: #0a8150;
+}
+
+#prevBtn:disabled {
+  background: #0b9b5f !important;  
+  color: #ffffff !important;       
+  cursor: not-allowed !important;
+  opacity: 0.7;                     
+}
+#nextBtn:hover{
+     background-color: #0a8150;
+}
+#schoolModal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10000;
+    }
+#schoolBox {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 15px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+      color: #000000;
+    }
+#schoolBox h3 { margin-top: 0; }
+#schoolSelect {
+      width: 80%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      font-size: 14px;
+      margin-top: 15px;
+    }
+#schoolProceedBtn {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(0,123,255,0.9);
+      color: white;
+      cursor: pointer;
+      letter-spacing:1px;
+      font-weight: 400;
+      transition: 0.3s ease;
+      width: 30%;
+    }
+#schoolProceedBtn:hover {
+      background: rgba(0,86,179,0.9);
+    }
+pre.sample-input { width: 30%; }
+pre.expected-output { width: 30%; }
+.run-btn {
+  background: rgba(0,123,255,0.9);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.run-btn:hover {
+  background: rgba(0,86,179,0.9); /* darker blue on hover */
+}
+
+.clear-btn {
+  background: #ff4d4d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.clear-btn:hover {
+  background: #d62626; /* darker red on hover */
+}
+
+</style>
+</head>
+<body>
+  <div id="blocker" style="
+    display:none;
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.8);
+    z-index: 2000;
+    cursor: not-allowed;"></div>
+
+
+<div id="fullscreenWarning" style="
+    position:fixed;
+    top:20px; left:50%;
+    transform:translateX(-50%);
+    background:#df3737;
+    color:#fff;
+    padding:15px 25px;
+    border-radius:10px;
+    display:none;
+    z-index: 3000;">
+    You exited fullscreen! 
+  <button id="reenterFsBtn" style="margin-left:10px;padding:10px 10px;cursor:pointer;">Re - Enter Fullscreen</button></div>
+
+  <div class="navbar">
+    <h1>Onlinetest</h1>
+    <div id="menuBtn" onclick="toggleMenu()"></div>
+    <div id="userRole" style="color:#004d7a;font-weight:bold;"></div>
+  </div>
+
+  <div id="questionMenu"></div>
+  <div id="timer">10:00</div>
+    <!-- 🔹 NEW: School selection modal -->
+  <div id="schoolModal">
+    <div id="schoolBox">
+      <h3> Select Your School</h3>
+      <select id="schoolSelect">
+        <option value="">-- Select School --</option>
+        {% for school in schools %}
+          <option value="{{ school.id }}">{{ school.name }}</option>
+        {% endfor %}
+      </select>
+      <button id="schoolProceedBtn" onclick="proceedSchool()">Submit</button>
+    </div>
+  </div>
+  <div id="instructionsModal">
+    <div id="instructionsBox">
+      <h3>📢Important Instructions</h3>
+      <ul>
+        <li>Please Check you have a stable internet connection</li>
+        <li>Once the test starts, you will be in fullscreen mode. If you exit fullscreen mode more than twice, the test will be submitted automatically.</li>
+        <li>Test contains multiple coding questions. Total marks: total questions.</li>
+        <li>You can code in Python, Java, or C.</li>
+        <li>Total time: 10 minutes. Complete within the given time.</li>
+      </ul>
+      <label>
+        <input type="checkbox" id="agreeChk"> I have read and agree to the instructions.
+      </label><br><br>
+      <button id="proceedBtn" disabled onclick="startTest()">Start Test</button>
+    </div>
+    <div id="userRoleNotification"></div>
+  </div>
+
+  <div id="question-container" class="hidden"></div>
+
+  <div id="submitModal" class="hidden">
+    <div id="submitBox">
+      <h3>Submit Test?</h3>
+      <p>Are you sure you want to submit your test?</p>
+      <button id="submitYes" onclick="submitTest()">Yes</button>
+      <button id="submitNo" onclick="closeSubmitModal()">No</button>
+    </div>
+  </div>
+  <script>
+    let selectedSchool = null;
+
+    function proceedSchool() {
+      const schoolSelect = document.getElementById("schoolSelect");
+      if (!schoolSelect.value) {
+        alert("Please select a school before proceeding.");
+        return;
+      }
+      selectedSchool = schoolSelect.value;
+
+      // Hide school modal, show instructions modal
+      document.getElementById("schoolModal").style.display = "none";
+      document.getElementById("instructionsModal").style.display = "flex";
+    }
+
+  async function loadQuestions() {
+    if (!selectedSchool) {
+      alert("No school selected!");
+      return;
+  }
+
+  let res = await fetch(`/quiz/get_questions_by_school/${selectedSchool}/`);
+  let data = await res.json();
+
+  questions = data.questions;
+  if (questions.length === 0) {
+      alert("No questions found for this school!");
+      return;
+  }
+
+  answers = questions.map(q => ({
+      question_id: q.id,
+      language: "python",
+      code: "",
+      status: "notseen",
+      attempts: 0
+  }));
+
+    renderQuestionMenu();
+    showQuestion();
+    updateMenuColors();
+    }
+
+    let questions = [], current = 0, answers = [], timeLeft = 600, timerInterval;
+
+    const agreeChk = document.getElementById("agreeChk");
+    const proceedBtn = document.getElementById("proceedBtn");
+
+    agreeChk.addEventListener("change", function () {
+      proceedBtn.disabled = !this.checked;
+      proceedBtn.classList.toggle("enabled", this.checked);
+    });
+
+    function toggleMenu() {
+      const menu = document.getElementById("questionMenu");
+      menu.style.display = (menu.style.display === "flex" ? "none" : "flex");
+    }
+  
+
+    let fullscreenExitCount = 0;
+
+  function startTest() {
+  document.getElementById("instructionsModal").classList.add("hidden");
+  const timerEl = document.getElementById("timer");
+  timerEl.style.display = "block";
+  loadQuestions();
+  startTimer();
+  enterFullScreen();
+  const elem = document.documentElement; 
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen();
+    } else if (elem.mozRequestFullScreen) { 
+      elem.mozRequestFullScreen();
+    } else if (elem.webkitRequestFullscreen) { 
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { 
+      elem.msRequestFullscreen();
+    }
+  }
+
+  function enterFullScreen() {
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen();
+    } else if (elem.mozRequestFullScreen) { 
+      elem.mozRequestFullScreen();
+    } else if (elem.webkitRequestFullscreen) { 
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { 
+      elem.msRequestFullscreen();
+    }
+  }
+
+
+  document.addEventListener("fullscreenchange", checkFullscreenExit);
+  document.addEventListener("webkitfullscreenchange", checkFullscreenExit);
+  document.addEventListener("mozfullscreenchange", checkFullscreenExit);
+  document.addEventListener("MSFullscreenChange", checkFullscreenExit);
+
+  function checkFullscreenExit() {
+    const blocker = document.getElementById("blocker");
+    const warning = document.getElementById("fullscreenWarning");
+
+    if (!document.fullscreenElement && 
+        !document.webkitFullscreenElement &&
+        !document.mozFullScreenElement &&
+        !document.msFullscreenElement) {
+
+      fullscreenExitCount++;
+
+   
+      blocker.style.display = "block";
+      warning.style.display = "block";
+
+      if (fullscreenExitCount > 2) {
+        submitTest();
+      }
+    } else {
+
+      blocker.style.display = "none";
+      warning.style.display = "none";
+    }
+  }
+
+
+  document.getElementById("reenterFsBtn").addEventListener("click", () => {
+    const blocker = document.getElementById("blocker");
+    const warning = document.getElementById("fullscreenWarning");
+
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) elem.requestFullscreen();
+    else if (elem.mozRequestFullScreen) elem.mozRequestFullScreen();
+    else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+    else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+
+   
+    blocker.style.display = "none";
+    warning.style.display = "none";
+  });
+
+
+    function renderQuestionMenu() {
+      const menu = document.getElementById("questionMenu");
+      menu.innerHTML = "";
+      questions.forEach((q, i) => {
+        const div = document.createElement("div");
+        div.className = "qBox";
+        div.id = "qBox" + i;
+        div.textContent = i + 1;
+        div.onclick = () => goToQuestion(i);
+        menu.appendChild(div);
+      });
+    }
+
+    function showQuestion() {
+    const q = questions[current];
+    const box = document.getElementById("question-container");
+    box.classList.remove("hidden");
+      box.innerHTML = `
+          <div id="main-content" style="padding-top: 60px;"> <!-- navbar height -->
+          <div class="split">
+          <div class="left-panel">
+          <div class="question-box">
+        <h3>Q${current + 1}. ${q.title}</h3>
+        <p>${q.description}</p>
+        ${q.sample_input ? `<p><strong>Sample Input:</strong></p><pre class="sample-input">${q.sample_input}</pre>` : ''}
+        ${q.expected_output ? `<p><strong>Expected Output:</strong></p><pre class="expected-output">${q.expected_output}</pre>` : ''}
+        <p style="color:grey;font-weight:bold;">⚠️ You have only 5 attempts for each question.</p>
+        </div>
+        </div>
+        <div class="divider"></div> 
+        <div class="right-panel">
+        <div class="editor-top">
+        <label>Choose Language:
+        <select onchange="setLang(this.value)">
+        <option value="python" ${answers[current].language === 'python' ? 'selected' : ''}>Python</option>
+        <option value="java" ${answers[current].language === 'java' ? 'selected' : ''}>Java</option>
+        <option value="c" ${answers[current].language === 'c' ? 'selected' : ''}>C</option>
+        </select>
+        </label>
+        </div>
+
+        <div id="editor_${q.id}" style="min-height:450px; width:100%; border:1px solid #ccc; border-radius:0px;"></div>
+        <div class="editor-actions">
+        <div class="left-buttons">
+        <button id="runBtn_${q.id}" class="run-btn" onclick="runCode(${q.id})">Run</button>
+        <button class="clear-btn" onclick="clearCode(${q.id})">Clear</button>
+        </div>
+        <div class="right-buttons">
+        <button id="prevBtn" onclick="prevQuestion()" ${current === 0 ? "disabled" : ""}>Previous</button>
+        ${current === questions.length - 1
+          ? `<button id="submitBtn" onclick="openSubmitModal()">Submit</button>`
+          : `<button id="nextBtn" onclick="nextQuestion()">Next</button>`
+          }
+          </div>
+          </div>
+
+            <div id="run_result_${q.id}" style="margin-top:8px;font-weight:bold;"></div>
+          </div>
+        </div>`;
+        
+  let aceEditor = ace.edit("editor_" + q.id);
+  aceEditor.setTheme("ace/theme/tomorrow_night");
+  aceEditor.setFontSize("16px");
+
+  // Set language mode
+  let lang = answers[current].language;
+    if (lang === "python") 
+      aceEditor.session.setMode("ace/mode/python");
+    if (!answers[current].code) {
+      aceEditor.setValue("print('Hello, World!')", -1);
+  }
+    else if (lang === "java") 
+      aceEditor.session.setMode("ace/mode/java");
+    else if (lang === "c") 
+      aceEditor.session.setMode("ace/mode/c_cpp");
+
+  // Restore previous code
+  aceEditor.setValue(answers[current].code || "", -1);
+
+  // Save changes
+  aceEditor.session.on("change", function() {
+    answers[current].code = aceEditor.getValue();
+  });
+
+  if (answers[current].status === "notseen") {
+    answers[current].status = "seen";
+  }
+
+  updateMenuColors();
+}
+   
+   function setLang(lang) {
+  answers[current].language = lang;
+
+  let aceEditor = ace.edit("editor_" + questions[current].id);
+
+  if (lang === "java") {
+    aceEditor.session.setMode("ace/mode/java");
+    aceEditor.setValue("public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}", -1);
+  } else if (lang === "c") {
+    aceEditor.session.setMode("ace/mode/c_cpp");
+    aceEditor.setValue("#include <stdio.h>\n\nint main() {\n    // Your code here\n    return 0;\n}", -1);
+  } else {
+    aceEditor.session.setMode("ace/mode/python");
+    aceEditor.setValue("# Write your code here", -1);
+  }
+
+  answers[current].code = aceEditor.getValue();
+}
+
+    function nextQuestion() {
+      if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (current > 0) {
+        current--;
+        showQuestion();
+      }
+    }
+
+    function goToQuestion(index) {
+      current = index;
+      showQuestion();
+    }
+
+    function openSubmitModal() {
+      document.getElementById("submitModal").classList.remove("hidden");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.add("hidden");
+    }
+  
+  async function runCode(questionId) {
+  let ans = answers.find(a => a.question_id === questionId);
+  let runBtn = document.getElementById("runBtn_" + questionId);
+  let resultBox = document.getElementById("run_result_" + questionId);
+
+  ans.attempts++;
+  if (ans.attempts > 5) {
+    runBtn.disabled = true;
+    resultBox.innerHTML = "<span style='color:orange;'>You have reached the maximum attempts.</span>";
+    return;
+  }
+
+  let aceEditor = ace.edit("editor_" + questionId);
+  let code = aceEditor.getValue();
+  let lang = ans.language;
+
+  resultBox.innerHTML = "⏳ Running your code...";
+
+  try {
+    let res = await fetch("/quiz/run_code/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+      body: JSON.stringify({ question_id: questionId, language: lang, code: code })
+    });
+
+    let data = await res.json();
+
+    // Compare actual output with expected output
+    let expected = questions.find(q => q.id === questionId).expected_output.trim();
+    let actual = data.output.trim();
+
+    if (actual === expected) {
+      ans.status = "passed";
+      resultBox.innerHTML = `<span style='color:darkgreen; font-size:18px'>✅ Code Passed</span><pre>${actual}</pre>`;
+    } else {
+      ans.status = "failed";
+      resultBox.innerHTML = `<span style='color:red; font-size:18px'>❌ Code Failed</span><pre>${actual}</pre>`;
+    }
+
+    updateMenuColors();
+  } catch (err) {
+    resultBox.innerHTML = `<span style='color:#ff4d4d; font-size:18px'>❌ Error:</span><pre>${err.message}</pre>`;
+  }
+}
+
+    function updateMenuColors() {
+      answers.forEach((ans, i) => {
+        const box = document.getElementById("qBox" + i);
+        if (!box) return;
+        if (ans.status === "passed") box.className = "qBox passed";
+        else if (ans.status === "failed" || ans.status === "seen") box.className = "qBox failed";
+        else box.className = "qBox";
+      });
+    }
+
+    async function submitTest() {
+      closeSubmitModal();
+      let res = await fetch("/quiz/submit_test/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+        body: JSON.stringify({ submissions: answers })
+      });
+      let data = await res.json();
+      window.location.href = "/quiz/result/" + data.attempt_id + "/";
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function startTimer() {
+      const timerEl = document.getElementById("timer");
+      timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerEl.textContent = `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+        timerEl.style.color = (timeLeft > 300) ? "darkgreen" : "#df3737";
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitTest();
+        }
+        timeLeft--;
+      }, 1000);
+    }
+
+    function showNotification(msg) {
+      const notif = document.getElementById("userRoleNotification");
+      notif.textContent = msg;
+      notif.style.display = "block";
+      setTimeout(() => { notif.style.display = "none"; }, 2000);
+    }
+
+    window.onload = function () {
+      const notif = document.getElementById("userRoleNotification");
+      notif.textContent = "Logged in as: {{ request.user.username }} ({{ request.user.role|default:'Student' }})";
+      notif.style.display = "block";
+      setTimeout(() => { notif.style.display = "none"; }, 2000);
+    };
+
+    function exitFullScreen() {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.mozCancelFullScreen) { 
+        document.mozCancelFullScreen();
+      } else if (document.webkitExitFullscreen) { 
+        document.webkitExitFullscreen();
+      } else if (document.msExitFullscreen) { 
+        document.msExitFullscreen();
+      }
+    }
+    
+  function clearCode(questionId) {
+  let aceEditor = ace.edit("editor_" + questionId);
+  aceEditor.setValue("");  // clear code
+  let outputDiv = document.getElementById("run_result_" + questionId);
+  if (outputDiv) outputDiv.innerHTML = "";
+  answers[current].code = "";
+}
+  
+</script>
+</body>
+</html>
+
+ 
